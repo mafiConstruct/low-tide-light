@@ -71,7 +71,7 @@ function sfxBlip(){if(!AC)return;const t=now();tone(1250,t,0.05,'square',0.03);t
 function sfxSafe(who){if(!AC)return;const t=now(),tb=TIMBRE[who]||TIMBRE.fish;[523.3,659.3,784,1046.5].forEach((f,i)=>{tone(f,t+i*0.1,0.9,'sine',0.09);tone(f/2,t+i*0.1,0.7,tb[0],tb[1]*0.6);});}
 function sfxWreck(who){if(!AC)return;const t=now(),tb=TIMBRE[who]||TIMBRE.fish;crash(t);(MOTIF[who]||MOTIF.fish).slice().reverse().forEach((f,i)=>tone(f*0.75,t+0.3+i*0.55,1.5,tb[0],tb[1]*1.3,0.02,-40));}
 /* ---------- content ---------- */
-const WHO={marta:{name:'MARTA',col:'#e0a458',hull:'#c4793a',speed:13,turn:2.1},teo:{name:'TEO',col:'#7fd1ae',hull:'#3f9f86',speed:17,turn:2.6},osk:{name:'OSK',col:'#b6a7ff',hull:'#6e63b8',speed:9,turn:1.5},nell:{name:'NELL',col:'#ff8f8f',hull:'#b34f58',speed:12,turn:2.0},fish:{name:'FISHER',col:'#9fb4c8',hull:'#6c7f93',speed:12,turn:2.0}};
+const WHO={marta:{name:'MARTA',col:'#e0a458',hull:'#c4793a',speed:13,turn:2.1},teo:{name:'TEO',col:'#7fd1ae',hull:'#3f9f86',speed:17,turn:2.6},osk:{name:'OSK',col:'#b6a7ff',hull:'#6e63b8',speed:9,turn:1.5},nell:{name:'NELL',col:'#ff8f8f',hull:'#b34f58',speed:12,turn:2.0},fish:{name:'FISHER',col:'#9fb4c8',hull:'#6c7f93',speed:12,turn:2.0},keeper:{name:'OLD KEEPER',col:'#ffe08a',hull:'#999',speed:0,turn:0}};
 const LINES={
 marta:{spawn:"LIGHT'S UP, KEEPER? GOOD. THE OLD ONE NEVER WARMED IT UP.",lit:"THERE. KEEP IT ON ME.",lost:"I CAN'T SEE YOU. SWEEP, KEEPER, SWEEP.",safe:"DOCKED. YOU OWE ME A CUP OF TEA NOW.",wreck:"...TELL THE BAKERY I WON'T BE IN."},
 teo:{spawn:"DON'T TELL MY MUM I'M OUT, OKAY?",lit:"I SEE IT! I SEE THE LIGHT!",lost:"UH. WHICH WAY IS HOME?",safe:"MADE IT. I WAS NEVER SCARED. A BIT SCARED.",wreck:"...IT WAS SO DARK."},
@@ -92,6 +92,7 @@ const FOGC=document.createElement('canvas');FOGC.width=W;FOGC.height=H;const fct
 function startNight(n,restore){
   if(!restore)S.snap=JSON.stringify({a:S.alive,u:S.up});else{const q=JSON.parse(S.snap);S.alive=q.a;S.up=q.u;}
   const N=NIGHTS[n];S.night=n;S.t=0;S.spawned=0;S.boats=[];S.safe=0;S.lost=0;S.nightLost=0;S.fx=[];S.msgs=[];S.msg=null;S.slow=0;S.mode='card';S.cardT=0;
+  S.script=(N.script||[]).slice().sort((a,b)=>a[0]-b[0]);
   S.queue=N.boats.filter(b=>S.alive[b[2]]!==0||b[2]==='fish').map((b,i)=>({t:b[0],y:b[1],who:b[2],id:i+1}));
 }
 function say(who,kind,force){
@@ -110,6 +111,7 @@ function stepPlay(dt){
   S.t+=rs;
   // beam follows mouse bearing with capped speed
   const want=Math.atan2(S.my-LH.y,S.mx-LH.x);const df=pk(want-S.beam),mx=(2.4+1.1*S.up.gen)*rs;S.beam=pk(S.beam+Math.max(-mx,Math.min(mx,df)));
+  while(S.script&&S.script.length&&S.script[0][0]<=S.t){const q=S.script.shift();if(q[1]==='keeper'||S.alive[q[1]]!==0)S.msgs.push({who:q[1],text:String(q[2]).toUpperCase().slice(0,100),force:false});}
   while(S.queue.length&&S.queue[0].t<=S.t){const q=S.queue.shift();const w=WHO[q.who];
     S.boats.push({id:q.id,who:q.who,x:-6,y:q.y,h:0,spd:w.speed,turn:w.turn,st:'sail',dark:0,litT:0,seen:false,warn:0,note:0,noteT:0,sink:0});say(q.who,'spawn');}
   for(const b of S.boats){
