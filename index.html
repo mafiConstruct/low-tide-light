@@ -248,7 +248,7 @@ function press(){
   else if(S.mode==='upgrade'){const k=S.mx<W/3?'lamp':(S.mx<2*W/3?'radio':'gen');if(S.my>60&&S.my<140){S.up[k]++;startNight(S.night+1);}}
   else if(S.mode==='final'){S.mode='title';}
 }
-function step(dt){S.time+=dt;if(S.mode==='play')stepPlay(dt);if(AC&&S.mode!=='title')music(NIGHTS[S.night].fog);else if(AC)music(0);frame();}
+function step(dt){S.time+=dt;if(S.mode==='play')stepPlay(dt);else if(S.mode==='end'&&S.msg){S.msgT-=dt;if(S.msgT<=0)S.msg=null;}if(AC&&S.mode!=='title')music(NIGHTS[S.night].fog);else if(AC)music(0);frame();}
 let last=performance.now();
 function loop(n){const dt=Math.min(0.05,(n-last)/1000);last=n;step(dt);if(!window.__manual)requestAnimationFrame(loop);}
 requestAnimationFrame(loop);
