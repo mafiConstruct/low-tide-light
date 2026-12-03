@@ -4,7 +4,6 @@ You keep a small island lighthouse. Boats come home at night through rocks and t
 
 **Status: early vertical slice.** 7 of a planned 12 nights. Nothing here is a claim that it is fun or finished. Play it and judge.
 
-- Play in the browser: https://maficonstruct.itch.io/low-tide-light
 - Controls: mouse (or touch) only. Click to continue, R to replay a night from its end screen.
 - Boats you lose stay absent in later nights. Named boats: Marta, Teo, Osk, Nell.
 - Fog from night 3: you see only what the light touches. Between nights 2-3 and 4-5 you fix one thing (lamp, radio or generator).
